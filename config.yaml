@@ -1,0 +1,41 @@
+# ===== 모든 가정값은 이 파일 한 곳. 입출력 cm·g·s, 내부 계산은 SI =====
+data_file: data.xlsx          # O~S열(금속구 기준)은 파서가 무시
+
+experiment:
+  fall_distance_m: 1.0                  # 센서 간 거리
+  effective_fall_distance_m: null       # diagnose 결과에 따라 지정 (null = fall_distance_m)
+  release_above_start_m: 0.0            # 시작 센서 위에서 놓은 높이. 0 = 시작 센서에서 정지 상태로 출발
+  column_inner_diameter_cm: 10.0        # [가정] 기억 기반, 불확실 -> diagnose에서 ±2 cm 확인
+  temperature_C: 22                     # [가정] 상온
+  sample_mass_g: 23.0                   # 모든 시료 동일 질량
+  g: 9.80665
+
+# diagnose.py 가 비교하는 실측 기준점 (구두 기록값, 약 2.6 s)
+reference_measurement: {material: clay, shape: sphere, fluid: DW, time_s: 2.6}
+
+materials:                              # g/cm3
+  clay: {density: 2.81, source: "지름 25 mm 구 23 g 실측으로 계산"}
+  bond: {density: 1.9,  source: "제조사 스펙(경화 후)"}
+  aluminum: {density: 2.70, source: "일반 참고값"}
+  steel:    {density: 7.85, source: "일반 참고값"}
+  glass:    {density: 2.50, source: "일반 참고값, 종류에 따라 다름"}
+  ptfe:     {density: 2.20, source: "일반 참고값"}
+  pla:      {density: 1.24, source: "일반 참고값"}
+  nylon:    {density: 1.14, source: "일반 참고값"}
+
+shapes:                                 # ko = 엑셀 표기. 크기는 부피(=질량/밀도)를 만족하도록 결정
+  sphere:         {ko: 구}
+  cube:           {ko: 정육면체}
+  cylinder:       {ko: 원기둥, diameter_mm: 25}            # 지름 고정, 높이는 부피에서
+  square_pyramid: {ko: 사각뿔, height_over_edge: 0.70710678}  # 모든 모서리 동일 -> 높이 = 변/sqrt2
+  cone:           {ko: 원뿔, height_over_diameter: 1.0}    # 높이 = 밑면 지름
+  hemisphere:     {ko: 반구}
+  octahedron:     {ko: 마름모}                              # 정팔면체
+
+fluids:                                 # 이름은 엑셀의 유체 행 이름과 대응
+  DW:       {kind: water, rho_g_cm3: 0.998, mu_cP: 1.0}     # [가정] 값 지정. null 이면 온도 상관식
+  Glycerin: {kind: glycerin_water, wt_pct: 30, rho_g_cm3: null, mu_cP: null}  # 실측 비중 있으면 rho_g_cm3 에 입력
+
+physics:
+  added_mass_coefficient: 0.5           # 구의 이론값, 비구형에도 적용(가정)
+  wall_model: haberman_munroe           # haberman_munroe | francis_munroe | none

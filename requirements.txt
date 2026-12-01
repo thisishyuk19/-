@@ -1,0 +1,13 @@
+numpy
+scipy
+pandas
+scikit-learn
+trimesh
+openpyxl
+pyyaml
+matplotlib
+ipywidgets
+pytest
+# 선택(기본 OFF): 3D LBM 검증 (validate_lbm.py)
+# taichi
+# torch   # Colab에는 기본 설치됨. 본 프로젝트의 ML은 scikit-learn(GP)만 사용
